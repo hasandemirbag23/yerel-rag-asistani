@@ -1,0 +1,8 @@
+openai
+numpy
+pypdf
+pymupdf
+pytesseract
+Pillow
+python-docx
+streamlit

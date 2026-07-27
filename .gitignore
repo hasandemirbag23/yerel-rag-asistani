@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Üretilen veritabanı (ilk çalıştırmada oluşur)
+bilgi_tabani.db
+bilgi_tabani.db-*
+
+# OCR önbelleği
+docs/.ocr_cache/
+
+# macOS
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# IDE
+.idea/
+.vscode/
