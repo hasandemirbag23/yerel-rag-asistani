@@ -217,7 +217,6 @@ def ingest() -> int:
     db.temizle(conn)
 
     toplam = 0
-    atlanan = 0
     dosyalar = sorted(
         d for d in DOCS_KLASORU.iterdir()
         if d.suffix.lower() in DESTEKLENEN_UZANTILAR
@@ -242,8 +241,6 @@ def ingest() -> int:
     conn.commit()
     db.meta_yaz(conn, "docs_parmak_izi", docs_parmak_izi())
     conn.close()
-    if atlanan:
-        print(f"  (kısa çöp parça atlandı: {atlanan})")
     return toplam
 
 

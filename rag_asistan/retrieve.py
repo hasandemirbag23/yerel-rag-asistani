@@ -6,6 +6,7 @@ import unicodedata
 import numpy as np
 
 from . import db, embeddings
+from .ingest import MIN_PARCA_UZUNLUGU
 
 _STOP = {
     "nedir", "neler", "nelerdir", "hangi", "nasil", "nasıl", "icin", "için",
@@ -15,13 +16,14 @@ _STOP = {
     "üzerine", "sonra", "once", "önce", "gore", "göre",
 }
 
-MIN_PARCA_UZUNLUGU = 80
-
-_EKLER = (
-    "larindan", "lerinden", "lari", "leri", "lar", "ler",
-    "ndan", "nden", "nin", "nun", "dan", "den", "dir", "dır",
-    "inde", "ında", "nde", "nda",
-)
+# Normalize edilmiş (ı→i, ş→s ...) çekim ekleri; uzundan kısaya denenir.
+_EKLER = tuple(sorted({
+    "larindan", "lerinden", "larinin", "lerinin", "larin", "lerin",
+    "lari", "leri", "lar", "ler",
+    "indan", "inden", "undan", "unden", "ndan", "nden", "dan", "den", "tan", "ten",
+    "inin", "unun", "nin", "nun",
+    "inde", "unda", "nde", "nda", "dir", "dur",
+}, key=len, reverse=True))
 
 
 def _normalize(metin: str) -> str:
@@ -32,10 +34,15 @@ def _normalize(metin: str) -> str:
 
 
 def _kok(kelime: str) -> str:
+    """Basit Türkçe kök bulucu: en fazla iki çekim ekini atar (Osmanlıların → osmanli)."""
     k = _normalize(kelime)
-    for ek in _EKLER:
-        if k.endswith(ek) and len(k) - len(ek) >= 4:
-            return k[: -len(ek)]
+    for _ in range(2):
+        for ek in _EKLER:
+            if k.endswith(ek) and len(k) - len(ek) >= 4:
+                k = k[: -len(ek)]
+                break
+        else:
+            break
     return k
 
 
@@ -62,8 +69,6 @@ def _cop_mu(icerik: str) -> bool:
     """OCR / ders notu çöpü: sembol yoğun, bozulmuş satırlar."""
     if icerik.count("✎") + icerik.count("♥") >= 3:
         return True
-    if "sosyal hocam" in icerik.lower() or "rektör yayınları" in icerik.lower():
-        return True
     # Çok az harf oranı
     harf = sum(c.isalpha() for c in icerik)
     if harf and harf / max(len(icerik), 1) < 0.45:
@@ -71,53 +76,79 @@ def _cop_mu(icerik: str) -> bool:
     return False
 
 
+# Korpus belleğe bir kez alınır; her soruda tüm vektörleri JSON'dan yeniden
+# çözmek binlerce parçada saniyeler sürüyordu. Bilgi tabanı yeniden
+# indekslenince (parça sayısı veya docs parmak izi değişince) önbellek yenilenir.
+_korpus: dict | None = None
+
+
+def _korpusu_yukle() -> dict | None:
+    global _korpus
+    conn = db.baglanti_ac()
+    anahtar = (
+        str(db.DB_YOLU),
+        conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0],
+        db.meta_oku(conn, "docs_parmak_izi"),
+    )
+    if _korpus is not None and _korpus["anahtar"] == anahtar:
+        conn.close()
+        return _korpus
+
+    kayitlar = [
+        r for r in db.tum_parcalari_getir(conn)
+        if len(r[2].strip()) >= MIN_PARCA_UZUNLUGU and not _cop_mu(r[2])
+    ]
+    conn.close()
+    if not kayitlar:
+        _korpus = None
+        return None
+
+    matris = np.array([v for _, _, _, v in kayitlar], dtype=np.float32)
+    normlar = np.linalg.norm(matris, axis=1)
+    _korpus = {
+        "anahtar": anahtar,
+        "kaynaklar": [r[1] for r in kayitlar],
+        "icerikler": [r[2] for r in kayitlar],
+        "normal": [_normalize(r[2]) for r in kayitlar],
+        "matris": matris / (normlar[:, None] + 1e-9),
+    }
+    return _korpus
+
+
 def get_top_chunks(sorgu: str, k: int = 4) -> list[dict]:
     """Tüm korpusta vektör ara; anahtar kelime varsa onu içermeyenleri ele."""
-    sorgu_vektoru = np.array(embeddings.sorguyu_vektorle(sorgu))
+    korpus = _korpusu_yukle()
+    if korpus is None:
+        return []
+
     anahtarlar = _anahtarlar(sorgu)
     zorunlu = _zorunlu_anahtar(sorgu)
 
-    conn = db.baglanti_ac()
-    kayitlar = db.tum_parcalari_getir(conn)
-    conn.close()
-
-    kayitlar = [
-        r for r in kayitlar
-        if len(r[2].strip()) >= MIN_PARCA_UZUNLUGU and not _cop_mu(r[2])
-    ]
-    if not kayitlar:
-        return []
-
-    # Konu kelimesi korpusta hiç yoksa → boş (Messi vb.)
+    adaylar = range(len(korpus["icerikler"]))
+    # Konu kelimesi korpusta hiç yoksa → boş (Messi vb.); model hiç çağrılmaz.
     if zorunlu:
-        eslesen = [r for r in kayitlar if _icerir(_normalize(r[2]), zorunlu)]
-        if not eslesen:
+        adaylar = [i for i in adaylar if _icerir(korpus["normal"][i], zorunlu)]
+        if not adaylar:
             return []
-        kayitlar = eslesen
+    adaylar = np.fromiter(adaylar, dtype=int)
 
-    matris = np.array([v for _, _, _, v in kayitlar])
-    skor = matris @ sorgu_vektoru / (
-        np.linalg.norm(matris, axis=1) * np.linalg.norm(sorgu_vektoru) + 1e-9
-    )
+    sorgu_vektoru = np.asarray(embeddings.sorguyu_vektorle(sorgu), dtype=np.float32)
+    sorgu_vektoru /= np.linalg.norm(sorgu_vektoru) + 1e-9
+    skor = korpus["matris"][adaylar] @ sorgu_vektoru
 
-    for i, (_, kaynak, icerik, _) in enumerate(kayitlar):
-        norm = _normalize(icerik)
+    for j, i in enumerate(adaylar):
         if anahtarlar:
-            skor[i] += 0.08 * sum(1 for a in anahtarlar if _icerir(norm, a))
+            skor[j] += 0.08 * sum(1 for a in anahtarlar if _icerir(korpus["normal"][i], a))
         # Temiz markdown'ı hafif öne al (OCR gürültüsüne karşı)
-        if kaynak.endswith(".md"):
-            skor[i] += 0.04
+        if korpus["kaynaklar"][i].endswith(".md"):
+            skor[j] += 0.04
 
-    sirali = np.argsort(skor)[::-1]
-    sonuc: list[dict] = []
-    for i in sirali:
-        sonuc.append(
-            {
-                "kaynak": kayitlar[i][1],
-                "icerik": kayitlar[i][2],
-                "puan": float(skor[i]),
-            }
-        )
-        if len(sonuc) >= k:
-            break
-    return sonuc
+    sirali = np.argsort(skor)[::-1][:k]
+    return [
+        {
+            "kaynak": korpus["kaynaklar"][adaylar[j]],
+            "icerik": korpus["icerikler"][adaylar[j]],
+            "puan": float(skor[j]),
+        }
+        for j in sirali
+    ]
