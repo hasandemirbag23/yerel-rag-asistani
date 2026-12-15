@@ -30,7 +30,7 @@ doküman Soru-Cevap (RAG) asistanı.
 - [x] Foundry Local çalışma zamanını kur (0.8.119, `brew install foundrylocal`)
 - [x] Python sanal ortamı oluştur (`.venv`)
 - [x] Python bağımlılıklarını kur (`foundry-local-sdk`, `openai`, `numpy`, `fastembed`)
-- [ ] "Hello Model" testi — phi-4-mini ile yerel çıkarımın çalıştığını doğrula *(model indiriliyor, 3.7 GB)*
+- [x] "Hello Model" testi — phi-4-mini ile yerel çıkarımın çalıştığını doğrula
 
 ## Aşama 2 — Proje İskeleti ve Bilgi Tabanı
 - [x] Proje klasör yapısını oluştur (`rag_asistan/` modülleri, `docs/`, `main.py`, `requirements.txt`)
@@ -67,3 +67,13 @@ doküman Soru-Cevap (RAG) asistanı.
 - [x] README.md yaz: amaç, mimari, kurulum ve kullanım talimatları
 - [x] Kod temizliği: gereksiz çıktılar yok, kritik kararlar yorumlarla açıklandı
       (boru tuzağı, benzerlik eşiği, SDK yerine /v1 tercihi)
+
+## Aşama 9 — Yayın Hazırlığı
+- [x] Telif hakkı başkasına ait KPSS PDF'leri repodan çıkarıldı; örnek bilgi tabanı yalnızca kendi markdown notlarından oluşuyor
+- [x] Getirme hızlandırıldı: vektörler her soruda JSON'dan çözülmek yerine belleğe bir kez alınıyor, yeniden indekslemede yenileniyor
+- [x] Kök bulucu iki eke kadar indiriyor (`Osmanlıların → osmanli`); önceden tek ek atıldığı için çoğul-iyelik sorgular eşleşmiyordu
+- [x] Foundry sunucusu açılmazsa sonsuz özyineleme yerine sınırlı deneme + anlaşılır hata
+- [x] `baslat.sh` sabit venv yolu yerine `$RAG_PYTHON` → `~/.venvs` → `.venv` → `python3` sırasıyla yorumlayıcı buluyor
+- [x] Model gerektirmeyen birim testleri (`tests/`, pytest) ve GitHub Actions CI
+- [x] Uçtan uca testler yeniden çalıştırıldı, `TEST_SONUCLARI.md` güncellendi
+

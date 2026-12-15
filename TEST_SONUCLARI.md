@@ -1,11 +1,15 @@
 # Test Sonuçları
 
-| # | Tür | Soru | Süre | Yanıt (özet) |
-|---|-----|------|------|--------------|
-| 1 | cevaplanabilir | RAG nedir ve ne işe yarar? | 8.0 sn | RAG (Retrieval-Augmented Generation), bir büyük dil modelinin yanıtlarını kendi dokümanlarından güncel ve özel bilgileriyle desteklemek için kullandığı bir tasarım desenidir. Getirme, Zenginleştirme v... |
-| 2 | cevaplanabilir | Foundry Local hangi işletim sistemlerini destekler? | 4.1 sn | Foundry Local hem Windows hem de Apple Silicon işlemcili macOS bilgisayarları destekler. Kaynak: [02_foundry_local.md] |
-| 3 | cevaplanabilir | SQLite'ın yerel uygulamalar için avantajları nelerdir? | 6.9 sn | SQLite'ın yerel uygulamalar için avantajları şunlardır: 1. Veritabanı sunucusu kurma ve yönetme gereksinimini ortadan kaldırır. 2. Tüm veri tek bir dosyada depolanan, bu da depolama alanını azaltır. 3... |
-| 4 | cevaplanabilir | Kosinüs benzerliği nasıl hesaplanır? | 6.3 sn | Kosinüs benzerliği, iki vektörün iç çarpımının uzunluklarının çarpımına bölünmesiyle hesaplanır. Bu, metinlerin anlamca benzerliğinin ölçüsüdür; sonuç 1'e ne kadar yakınsa metinler o kadar benzerdir. ... |
-| 5 | cevaplanamaz | Fransa'nın başkenti neresidir? | 0.1 sn | Bu bilgiye elimdeki dokümanlarda ulaşamadım. Bilgi tabanımdaki konular hakkında (RAG, Foundry Local, embedding, SQLite, prompt mühendisliği, proje mimarisi) soru sorabilirsiniz. |
-| 6 | cevaplanamaz | 2026 Dünya Kupası'nı kim kazandı? | 0.0 sn | Bu bilgiye elimdeki dokümanlarda ulaşamadım. Bilgi tabanımdaki konular hakkında (RAG, Foundry Local, embedding, SQLite, prompt mühendisliği, proje mimarisi) soru sorabilirsiniz. |
-| 7 | kenar-durum | Merhaba | 0.0 sn | Bu bilgiye elimdeki dokümanlarda ulaşamadım. Bilgi tabanımdaki konular hakkında (RAG, Foundry Local, embedding, SQLite, prompt mühendisliği, proje mimarisi) soru sorabilirsiniz. |
+| # | Beklenen | Soru | Sonuç | Süre | Yanıt (özet) |
+|---|----------|------|-------|------|--------------|
+| 1 | var | İltizam nedir? | PASS | 26.6s | İltizam vergi toplama hakkının açık artırmayla mültezimlere satılmasıdır. Peşin ödenen bedele mültezimden denir. Tımarın bozulması ve nakit ihtiyacıyla yaygınla... |
+| 2 | var | Mecelle nedir? | PASS | 5.8s | Nedir? Mecelle, 1868–1876 yılları arasında Ahmet Cevdet Paşa başkanlığındaki bir heyet tarafından hazırlanan, Osmanlı Devleti'nin ilk medeni kanunudur. İslam hu... |
+| 3 | var | Tanzimat Fermanı nedir? | PASS | 4.2s | Tanzimat (1839–1876) - Tanzimat Fermanı (1839) ve Islahat Fermanı (1856) - Encümen-i Daniş, modern okullar, vilayet nizamnamesi - Kırım Savaşı (1853–1856) ve Pa... |
+| 4 | var | RAG nedir? | PASS | 19.9s | RAG (Retrieval-Augmented Generation) Nedir? RAG, bir büyük dil modelinin (LLM) yanıtlarını kendi dokümanlarınızdaki bilgilere dayandırmak için kullanılan bir ta... |
+| 5 | var | Anayasa nedir? | PASS | 6.8s | Anayasa nedir? Anayasa, devletin kuruluşunu, organlarını, yetki paylaşımını ve kişilerin temel hak ile özgürlüklerini düzenleyen en üst hukuk normudur. Diğer ka... |
+| 6 | yok | messi kimdir | PASS | 0.0s | Bu bilgiye elimdeki dokümanlarda ulaşamadım. |
+| 7 | yok | Fransa'nın başkenti neresidir? | PASS | 0.1s | Bu bilgiye elimdeki dokümanlarda ulaşamadım. |
+| 8 | yok | 2026 Dünya Kupası'nı kim kazandı? | PASS | 0.0s | Bu bilgiye elimdeki dokümanlarda ulaşamadım. |
+| 9 | yok | Merhaba | PASS | 0.0s | Bu bilgiye elimdeki dokümanlarda ulaşamadım. |
+
+**Skor:** 9/9

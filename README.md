@@ -1,5 +1,15 @@
 # Defter — Yerel RAG Soru-Cevap Asistanı
 
+[![Testler](https://github.com/hasandemirbag23/yerel-rag-asistani/actions/workflows/testler.yml/badge.svg)](https://github.com/hasandemirbag23/yerel-rag-asistani/actions/workflows/testler.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Foundry Local](https://img.shields.io/badge/Foundry_Local-0.10-0078D4)
+![SQLite](https://img.shields.io/badge/SQLite-vekt%C3%B6r_deposu-003B57?logo=sqlite&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-aray%C3%BCz-FF4B4B?logo=streamlit&logoColor=white)
+
+<p align="center">
+  <img src="assets/defter.png" width="720" alt="Defter arayüzü"/>
+</p>
+
 Tamamen **çevrimdışı** çalışan bir doküman asistanı. `docs/` klasöründeki notlarınızdan ilgili bölümleri bulur (retrieval), yerel dil modeline bağlam olarak verir (augmented generation) ve kaynak dosyalarıyla birlikte Türkçe yanıt üretir.
 
 Web arayüzü **Defter**; komut satırı arayüzü `main.py` üzerinden kullanılabilir.
@@ -94,6 +104,12 @@ Komutlar: `çık` (kapat), `temizle` (geçmişi sil)
 ### Testler
 
 ```bash
+# Birim testleri: parçalama, kök bulma, getirme sıralaması, eşik ve tekrar temizleme.
+# Sahte embedding kullanır; Foundry Local gerekmez, CI'da her push'ta çalışır.
+pip install -r requirements-dev.txt
+pytest -q
+
+# Uçtan uca testler: gerçek modelle kapsam içi / kapsam dışı sorular → TEST_SONUCLARI.md
 ~/.venvs/rag-asistan/bin/python testler.py
 ```
 
@@ -135,9 +151,10 @@ Web arayüzünde **Bağlam derinliği (k)** kaydırıcısı modele kaç parça v
 │   ├── retrieve.py     # Benzer parça arama
 │   ├── chat.py         # RAG yanıt üretimi
 │   └── foundry.py      # Foundry Local istemcisi
-├── docs/               # Bilgi tabanı (örnek KPSS notları dahil)
+├── docs/               # Örnek bilgi tabanı (25 Türkçe markdown not)
 ├── .streamlit/         # Tema ayarları
-└── testler.py          # Regresyon testleri
+├── tests/              # Birim testleri (pytest, model gerektirmez)
+└── testler.py          # Uçtan uca testler (gerçek modelle)
 ```
 
 `bilgi_tabani.db` ilk çalıştırmada oluşur; repoya dahil değildir.
@@ -168,4 +185,4 @@ Web arayüzünde **Bağlam derinliği (k)** kaydırıcısı modele kaç parça v
 
 ## Lisans
 
-Bu proje eğitim ve kişisel kullanım amaçlıdır. `docs/` içindeki PDF notların telif hakları sahiplerine aittir.
+Bu proje eğitim ve kişisel kullanım amaçlıdır. `docs/` içindeki örnek notlar projeyi denemek içindir; kendi dokümanlarınızı ekleyerek kullanabilirsiniz.
