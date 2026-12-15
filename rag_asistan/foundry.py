@@ -9,6 +9,7 @@ ile doğrudan OpenAI uyumlu /v1 uç noktası üzerinden konuşuyoruz; adres,
 import json
 import subprocess
 import tempfile
+import time
 
 import openai
 
@@ -33,12 +34,26 @@ def _cli(*args: str, timeout: int = 120) -> str:
         return cikti.read()
 
 
-def _sunucu_adresi() -> str:
-    bilgi = json.loads(_cli("server", "status", "-o", "json", timeout=30).strip() or "{}")
-    if not bilgi.get("running"):
+def _sunucu_durumu() -> dict:
+    cikti = _cli("server", "status", "-o", "json", timeout=30).strip()
+    try:
+        return json.loads(cikti or "{}")
+    except json.JSONDecodeError:
+        return {}
+
+
+def _sunucu_adresi(deneme: int = 3) -> str:
+    """Çalışan Foundry sunucusunun adresini döndürür; kapalıysa başlatır."""
+    for i in range(deneme):
+        bilgi = _sunucu_durumu()
+        if bilgi.get("running") and bilgi.get("webUrls"):
+            return bilgi["webUrls"][0]
         _cli("server", "start")
-        return _sunucu_adresi()
-    return bilgi["webUrls"][0]
+        time.sleep(2 * (i + 1))
+    raise RuntimeError(
+        "Foundry Local sunucusu başlatılamadı. 'foundry server start' komutunu "
+        "elle çalıştırıp çıktısını kontrol edin."
+    )
 
 
 def istemci() -> openai.OpenAI:
