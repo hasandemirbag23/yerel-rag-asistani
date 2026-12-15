@@ -23,3 +23,6 @@ docs/.ocr_cache/
 # IDE
 .idea/
 .vscode/
+
+# Test
+.pytest_cache/
